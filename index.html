@@ -246,7 +246,11 @@ function birthdaySong() {
 // ---------- 過程歌曲：蔡依林〈妥協〉官方 MV（YouTube 內嵌播放） ----------
 const SONG_ID = "M00rcJ9gMEc";
 let yt = null;
-const songOn = () => !!yt && [1, 3].includes(yt.getPlayerState());   // 播放中或緩衝中
+const songOn = () => {                          // 播放中、緩衝中，或正在放片頭廣告
+  if (!yt) return false;
+  const state = yt.getPlayerState();
+  return state === 1 || state === 3 || (state === -1 && yt.getCurrentTime() > 0);
+};
 function song(action) { if (yt && !muted) yt[action](); else if (yt) yt.pauseVideo(); }
 
 if (location.protocol.startsWith("http")) {       // 直接開檔案時 YouTube 不給播，改用合成音樂
